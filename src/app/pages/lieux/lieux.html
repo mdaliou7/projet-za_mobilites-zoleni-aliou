@@ -18,6 +18,10 @@
             {{ locating() ? 'Localisation en cours…' : 'Y aller depuis ma position' }}
           </button>
           <button type="button" class="btn btn-secondary" (click)="chooseDeparture()">Choisir mon départ</button>
+          <!-- Seuls les arrêts ont des passages : une adresse ou un lieu d'intérêt n'en a pas. -->
+          @if (place.embedded_type === 'stop_area') {
+            <button type="button" class="btn btn-secondary" (click)="showDepartures()">Prochains passages</button>
+          }
         </div>
 
         @if (locating()) {

@@ -31,6 +31,8 @@ type SearchOutcome = { places: Place[] } | { error: unknown } | null;
 export class LieuxRecherche {
   readonly label = input.required<string>();
   readonly placeholder = input('Adresse, arrêt ou gare');
+  /** Types de lieux proposés (`['stop_area']` : seulement des arrêts). Tous les types par défaut. */
+  readonly types = input<readonly string[] | undefined>(undefined);
   /** Lieu à afficher dans le champ au départ (ex. restauré depuis l'URL) ; ne lance pas de recherche. */
   readonly initialPlace = input<Place | null>(null);
   /** Émis quand l'utilisateur choisit une suggestion. */
@@ -157,7 +159,8 @@ export class LieuxRecherche {
   }
 
   private search(q: string) {
-    return this.api.searchPlaces(q).pipe(
+    const types = this.types();
+    return (types ? this.api.searchPlaces(q, 5, types) : this.api.searchPlaces(q)).pipe(
       map((response): SearchOutcome => ({ places: response.places ?? [] })),
       // L'erreur devient une valeur : sans cela, elle terminerait tout le flux de saisie.
       catchError((error: unknown) => of<SearchOutcome>({ error })),
