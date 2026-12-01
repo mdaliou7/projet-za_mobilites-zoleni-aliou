@@ -1,10 +1,105 @@
 <section class="page">
   <h1>Horaires</h1>
   <p class="lead">Les prochains passages à un arrêt, en temps réel.</p>
-  <div class="card">
-    <p><strong>En construction.</strong> Cet écran utilisera <code>HorairesApi</code> (API Prochains passages, <code>/stop-monitoring</code>).</p>
-    @if (stopAreaId(); as id) {
-      <p>Arrêt demandé dans l'URL : <code>{{ id }}</code></p>
+
+  <app-lieux-recherche
+    label="Rechercher un arrêt"
+    placeholder="Gare, station, arrêt de bus…"
+    [types]="stopTypes"
+    [initialPlace]="selectedStop()"
+    (placeSelected)="onPlaceSelected($event)"
+  />
+
+  <section class="results" aria-live="polite">
+    @switch (status()) {
+      @case ('loading') {
+        <p class="state">Chargement des passages…</p>
+      }
+      @case ('error') {
+        <p class="state error" role="alert">{{ errorMessage() }}</p>
+      }
+      @case ('ready') {
+        <div class="toolbar">
+          <div>
+            <h2>{{ stopName() }}</h2>
+            <p class="updated">
+              Mis à jour à {{ updatedTime() }} ·
+              @if (paused()) {
+                actualisation automatique en pause
+              } @else {
+                actualisation automatique toutes les {{ refreshSeconds }} s
+              }
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary" (click)="refresh()">
+            {{ paused() ? 'Reprendre' : 'Actualiser' }}
+          </button>
+        </div>
+
+        @if (errorMessage()) {
+          <p class="state error" role="alert">
+            {{ errorMessage() }} Les passages affichés datent de {{ updatedTime() }}.
+          </p>
+        }
+
+        @if (modes().length > 1) {
+          <div class="modes" role="group" aria-label="Filtrer par mode de transport">
+            <button type="button" [class.active]="modeFilter() === null" [attr.aria-pressed]="modeFilter() === null" (click)="setMode(null)">
+              Tous
+            </button>
+            @for (mode of modes(); track mode) {
+              <button type="button" [class.active]="modeFilter() === mode" [attr.aria-pressed]="modeFilter() === mode" (click)="setMode(mode)">
+                {{ mode }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (groups().length === 0) {
+          <p class="state">
+            Aucun passage en temps réel pour cet arrêt pour le moment. Le temps réel n'est pas disponible sur tout le
+            réseau : essaie un autre arrêt, ou le calcul d'itinéraire, qui utilise les horaires théoriques.
+          </p>
+        } @else {
+          <ul class="groups">
+            @for (group of groups(); track group.key) {
+              <li class="group">
+                <app-line-badge
+                  [label]="lineLabel(group)"
+                  [color]="lineOf(group)?.color"
+                  [textColor]="lineOf(group)?.text_color"
+                />
+                <div class="info">
+                  <strong>vers {{ group.destination }}</strong>
+                  @if (lineOf(group)?.commercial_mode?.name; as mode) {
+                    <span class="mode">{{ mode }}</span>
+                  }
+                </div>
+                <ul class="times">
+                  @for (departure of group.departures; track departure.expectedAt) {
+                    <li
+                      class="time"
+                      [class.delayed]="departure.status === 'delayed'"
+                      [class.cancelled]="departure.status === 'cancelled'"
+                    >
+                      <strong>{{ wait(departure) }}</strong>
+                      <!-- Au-delà d'une heure, l'attente est déjà l'heure de passage : inutile de la répéter. -->
+                      @if (wait(departure) !== clock(departure)) {
+                        <small>{{ clock(departure) }}</small>
+                      }
+                      @if (departure.status === 'cancelled') {
+                        <span class="tag">supprimé</span>
+                      } @else if (delay(departure); as minutes) {
+                        <span class="tag">+{{ minutes }} min</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              </li>
+            }
+          </ul>
+        }
+      }
     }
-  </div>
+  </section>
 </section>

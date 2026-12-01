@@ -78,4 +78,12 @@ export class Lieux {
       void this.router.navigate(['/itineraire'], { queryParams: { to: place.id, toLabel: place.name } });
     }
   }
+
+  /** Ouvre les prochains passages en temps réel de l'arrêt choisi. */
+  protected showDepartures(): void {
+    const place = this.selected();
+    if (place) {
+      void this.router.navigate(['/horaires', place.id], { queryParams: { label: place.name } });
+    }
+  }
 }

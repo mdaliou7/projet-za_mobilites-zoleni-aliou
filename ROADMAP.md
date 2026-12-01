@@ -15,7 +15,7 @@
 
 Notation : projet coef 2, démo coef 1. Le sujet préfère **peu de fonctionnalités bien finies** à beaucoup de bâclées.
 
-## Où on en est (30/10)
+## Où on en est (01/12 — rendu ce soir à 23h59)
 
 **Fait**
 - [x] Projet Angular 22, dépôt, README, licence, cahier des charges (`docs/`, sur `main`)
@@ -23,14 +23,14 @@ Notation : projet coef 2, démo coef 1. Le sujet préfère **peu de fonctionnali
 - [x] Architecture : `services/`, `interceptors/`, `models/`, `config/`, `layout/`, `pages/` (lazy loading), `page404`, SCSS maison
 - [x] Intercepteurs : clé `apiKey` + erreurs en `PrimApiError`
 - [x] **Recherche de lieux** avec autocomplétion (`components/lieux-recherche`, cache dans `LieuxApi`) — #17
-- [x] **Page Lieux : carte et « Y aller »** : carte Leaflet / OpenStreetMap du lieu choisi (`components/carte-lieu`), bouton « Y aller depuis ma position » (géolocalisation avec accord) qui ouvre l'itinéraire déjà calculé, et « Choisir mon départ » *(branche `feature/lieux-carte`, empilée sur l'itinéraire)*
+- [x] **Page Lieux : carte et « Y aller »** : carte Leaflet / OpenStreetMap du lieu choisi (`components/carte-lieu`), bouton « Y aller depuis ma position » (géolocalisation avec accord) qui ouvre l'itinéraire déjà calculé, et « Choisir mon départ »
 - [x] Bac à sable `/dev` : lieux, itinéraire, trafic, prochains passages répondent
 - [x] Docs : `NOTES.md`, `PRIM-API-infos.md`, note Obsidian
-- [x] **Itinéraire** (`/itineraire`, `components/trajet-detail`, `components/line-badge`) avec empreinte CO₂ — #19 *(branche `feature/itineraire`, pas encore mergée)*
-
+- [x] **Itinéraire** (`/itineraire`, `components/trajet-detail`, `components/line-badge`) avec empreinte CO₂ — #19
 - [x] **Identité visuelle** : logo « ZA » (sans le mot « Mobilités ») dans l'en-tête, favicon et icônes ; image d'origine et script de fabrication dans `docs/branding/`
+- [x] **Prochains passages** (`/horaires/:stopAreaId`, `LignesApi`, bouton sur la page Lieux) : une carte par ligne et par sens avec pastille colorée, « dans X min », retards, filtres par mode, actualisation automatique toutes les 30 s *(branche `feature/prochains-passages`)* — #25
 
-**Reste à faire** : prochains passages, infos trafic (écran), favoris, finitions, démo.
+**Reste à faire** : **infos trafic (écran, #22 : toujours un squelette)**, **favoris (#26 : squelette)**, finitions, démo. Le gel des fonctionnalités du 22/11 est dépassé : le rendu est le **01/12 à 23h59**, la démo le 02/12.
 
 ## Les 5 fonctionnalités (le sujet en exige 5 minimum)
 
@@ -39,8 +39,8 @@ Chacune doit **faire un appel API** et être **validée par le prof**.
 | # | Fonctionnalité | API | Qui | État |
 |---|---|---|---|---|
 | 1 | Recherche de lieux (carte, « Y aller ») | Calculateur `/places` | Z | ✅ fait |
-| 2 | Calcul d'itinéraire | Calculateur `/journeys` | Z | ✅ fait (à merger) |
-| 3 | Prochains passages | Prochains passages `/stop-monitoring` | Z *(proposé)* | à faire |
+| 2 | Calcul d'itinéraire | Calculateur `/journeys` | Z | ✅ fait |
+| 3 | Prochains passages | Prochains passages `/stop-monitoring` + Calculateur `/stop_areas/{id}/lines` | Z | ✅ fait (à merger) |
 | 4 | Infos trafic | Messages Info Trafic `/line_reports` | **A** (#16) | en cours |
 | 5 | Favoris | les trois précédentes, via rafraîchissement | Z + A *(proposé)* | à faire |
 
@@ -59,14 +59,16 @@ Chacune doit **faire un appel API** et être **validée par le prof**.
 - [x] **Empreinte CO₂** de chaque trajet, avec la voiture pour comparer (donnée fournie par `/journeys`)
 - [ ] *Plus tard, si le temps le permet :* bouton pour inverser départ et arrivée, « arriver avant », trajet accessible (ascenseurs)
 
-### 3. Prochains passages — *Z (proposé)*
-- [ ] **Vérifier la vraie réponse SIRI** d'un arrêt (le bac à sable n'a montré que le statut 200) et ajuster `horaires.models.ts`
-- [ ] Vérifier la correspondance d'identifiants : `stop_area:IDFM:71264` (Calculateur) → `STIF:StopArea:SP:71264:` (Prochains passages)
-- [ ] Page `/horaires` : choisir un arrêt avec `lieux-recherche` (types « Arrêt » seulement)
-- [ ] Liste : pastille de ligne, destination, « dans X min », statut ; filtre par mode
-- [ ] Rafraîchissement toutes les 30 à 60 s (`timer` + `switchMap`), arrêté quand on quitte la page
-- [ ] Arrêt sans temps réel : message clair (voir jeu de données « Périmètre des données temps réel »)
-- [ ] Route `/horaires/:stopAreaId` fonctionnelle de bout en bout
+### 3. Prochains passages — *Z* ✅
+- [x] **Vraie réponse SIRI relevée** (Meaux, Châtelet) et types ajustés dans `horaires.models.ts`
+- [x] Correspondance d'identifiants vérifiée : `stop_area:IDFM:71264` → `STIF:StopArea:SP:71264:`
+- [x] Page `/horaires/:stopAreaId?label=…` : recherche limitée aux **arrêts** (`type[]=stop_area`), URL qui pilote le chargement
+- [x] Une carte par ligne et par sens : pastille colorée (via `LignesApi`), destination, 3 prochains passages (« dans X min » et heure de Paris), retard, supprimé ; filtre par mode
+- [x] Actualisation toutes les **30 s**, **en pause quand l'onglet est caché**, **arrêtée au bout de 10 min** (bouton « Reprendre ») pour protéger le quota ; « Actualiser » à la demande
+- [x] Arrêt sans temps réel : message clair (réponse vide, pas une erreur) ; une actualisation ratée garde les passages affichés
+- [x] Bouton « Prochains passages » sur la page Lieux (arrêts seulement)
+- [x] Tests (modèles, services, page avec minuteries simulées) et vérification en réel
+- [ ] *Plus tard, si le temps le permet :* « Afficher plus » (Châtelet : 29 cartes, Meaux : 34), prochains passages depuis une étape d'itinéraire
 
 ### 4. Infos trafic — *A (#16)*
 - [ ] Page `/trafic` : lignes par mode (métro, RER, tramway, train…) avec pastille d'état comme l'appli IDFM (bloquante, perturbée, info, travaux)
@@ -126,6 +128,8 @@ IDFM et Citymapper font déjà itinéraires et horaires. On se démarque par « 
 | Itinéraire | « Aucun trajet » arrive en **erreur HTTP 404** (`error.id = no_solution`) : `ItineraireApi` en fait une liste vide. Les étapes ont 5 types : `street_network`, `crow_fly` (marche depuis/vers un arrêt), `public_transport`, `transfer`, `waiting` |
 | Heures | Les heures d'un trajet sont en heure de Paris : on les affiche en découpant le texte, **sans conversion** de fuseau |
 | Formulaires | Un `FormGroup` n'est pas un signal : dériver l'affichage d'un signal (`toSignal(form.valueChanges)`), sinon l'écran ne se met à jour qu'avec zone.js |
+| Prochains passages | Heures en **UTC** (`…Z`), contrairement à `/journeys` : conversion avec `Intl` (`Europe/Paris`). La liste n'est **pas triée** et contient parfois des passages déjà passés. `LineRef` = `STIF:Line::C01371:` (↔ `line:IDFM:C01371`) : le nom et la couleur viennent de `/stop_areas/{id}/lines` (testé : marche). Un arrêt sans temps réel renvoie **HTTP 200 avec une liste vide** |
+| Quota (horaires) | Une actualisation = 1 requête. 30 s ≈ 120 requêtes/heure : l'actualisation se met en pause quand l'onglet est caché et au bout de 10 min. **Fermer les onglets avant la démo** |
 | Coordonnées | `/places` renvoie `lat` et `lon` en **texte**, dans `place[type].coord` (arrêt, lieu d'intérêt, adresse). `placeCoordinates()` les lit |
 | Carte | Leaflet + fonds **OpenStreetMap** : la mention « © OpenStreetMap » est obligatoire (déjà affichée), usage léger seulement. Leaflet est chargé à la demande (fichier séparé) ; son CSS est dans `angular.json` (trop lourd pour un composant) |
 | Localisation | La position n'est demandée qu'au clic sur « Y aller », avec l'accord du navigateur (HTTPS ou `localhost` obligatoire). Dans l'URL, elle est **arrondie à 4 décimales** (≈ 11 m). Refus géré : message + « Choisir mon départ » |
