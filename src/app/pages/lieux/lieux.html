@@ -22,6 +22,9 @@
           @if (place.embedded_type === 'stop_area') {
             <button type="button" class="btn btn-secondary" (click)="showDepartures()">Prochains passages</button>
           }
+          <button type="button" class="btn btn-secondary fav" [attr.aria-pressed]="isFavori()" (click)="toggleFavori()">
+            {{ isFavori() ? '★ Retirer des favoris' : '☆ Ajouter aux favoris' }}
+          </button>
         </div>
 
         @if (locating()) {

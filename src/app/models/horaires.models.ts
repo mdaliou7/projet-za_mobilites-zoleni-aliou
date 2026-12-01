@@ -43,6 +43,25 @@ export interface StopMonitoringResponse {
   };
 }
 
+/** Départ théorique renvoyé par le Calculateur Navitia (`/stop_areas/{id}/departures`), en secours si SIRI est vide. */
+export interface NavitiaDeparture {
+  display_informations?: {
+    code?: string;
+    label?: string;
+    direction?: string;
+    commercial_mode?: string;
+    color?: string;
+    text_color?: string;
+  };
+  stop_date_time?: {
+    departure_date_time?: string;
+  };
+}
+
+export interface NavitiaDeparturesResponse {
+  departures?: NavitiaDeparture[];
+}
+
 // --- Modèle utilisé par l'appli ---------------------------------------------------------------
 
 export type DepartureStatus = 'onTime' | 'delayed' | 'cancelled' | 'unknown';

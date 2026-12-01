@@ -25,6 +25,12 @@ app-lieux-recherche {
   }
 }
 
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
 .updated {
   margin: 0;
   color: $muted;

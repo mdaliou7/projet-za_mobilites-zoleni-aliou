@@ -1,1 +1,122 @@
-// Les styles communs aux pages (.page, .lead, .card…) sont dans src/styles.scss.
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
+
+// Les styles communs aux pages (.page, .lead, .card, .btn…) sont dans src/styles.scss.
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-bottom: $space-5;
+
+  h1 {
+    margin-top: 0;
+  }
+
+  .lead {
+    margin-bottom: 0;
+  }
+}
+
+.empty {
+  p {
+    margin: 0 0 $space-3;
+    color: $muted;
+
+    strong {
+      color: $text;
+    }
+  }
+}
+
+.group {
+  & + .group {
+    margin-top: $space-6;
+  }
+
+  h2 {
+    margin: 0 0 $space-3;
+    font-size: 1.15rem;
+  }
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-4;
+
+  @include mobile {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.info {
+  flex: 1 1 16rem;
+
+  h3 {
+    margin: $space-1 0 0;
+    font-size: 1.05rem;
+  }
+}
+
+.type {
+  display: inline-block;
+  padding: 0.05rem $space-2;
+  border-radius: 1rem;
+  background: $primary-soft;
+  color: $primary;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+  margin: $space-2 0 0;
+  color: $muted;
+  font-size: 0.9rem;
+
+  &.ok {
+    color: $success;
+    font-weight: 500;
+  }
+
+  &.error {
+    color: $danger;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+
+  a.btn {
+    text-decoration: none;
+  }
+}
+
+.btn-remove {
+  color: $danger;
+  border-color: $border-strong;
+
+  &:hover:not(:disabled) {
+    border-color: $danger;
+    background: $danger-soft;
+  }
+}

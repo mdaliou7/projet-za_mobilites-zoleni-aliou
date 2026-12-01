@@ -34,6 +34,7 @@ import {
 } from '../../models/horaires.models';
 import { Line, indexLines } from '../../models/lignes.models';
 import { Place } from '../../models/lieux.models';
+import { FavorisStore } from '../../services/favoris-store';
 import { HorairesApi } from '../../services/horaires-api';
 import { LignesApi } from '../../services/lignes-api';
 
@@ -83,6 +84,7 @@ export class Horaires {
 
   private readonly horairesApi = inject(HorairesApi);
   private readonly lignesApi = inject(LignesApi);
+  private readonly favoris = inject(FavorisStore);
   private readonly router = inject(Router);
   /** Chaque émission (re)lance l'actualisation : choix d'un arrêt, bouton « Actualiser », « Reprendre ». */
   private readonly sessions = new Subject<{ ref: string }>();
@@ -109,6 +111,10 @@ export class Horaires {
     return id ? { id, name: this.label() || id, embedded_type: 'stop_area' } : null;
   });
   protected readonly stopName = computed(() => this.selectedStop()?.name ?? '');
+  protected readonly isFavori = computed(() => {
+    const stop = this.selectedStop();
+    return stop ? this.favoris.estLieuFavori(stop.id) : false;
+  });
 
   private readonly allGroups = computed<DepartureGroup[]>(() =>
     groupDepartures(upcoming(this.departures(), this.now())),
@@ -179,6 +185,14 @@ export class Horaires {
 
   protected setMode(mode: string | null): void {
     this.modeFilter.set(mode);
+  }
+
+  /** Ajoute l'arrêt affiché (`stop_area`) aux favoris, ou l'en retire s'il y est déjà. */
+  protected toggleFavori(): void {
+    const stop = this.selectedStop();
+    if (stop) {
+      this.favoris.basculerLieu(stop);
+    }
   }
 
   // --- Aides pour le gabarit ---
