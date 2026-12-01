@@ -77,6 +77,16 @@ describe('LieuxRecherche', () => {
     expect(t.searchPlaces).toHaveBeenCalledWith('chatelet');
   });
 
+  it('demande seulement des arrêts quand `types` le précise', () => {
+    const t = setup(() => of({ places: [chatelet] }));
+    t.fixture.componentRef.setInput('types', ['stop_area']);
+
+    t.type('chat');
+    t.wait(350);
+
+    expect(t.searchPlaces).toHaveBeenCalledWith('chat', 5, ['stop_area']);
+  });
+
   it('ignore les espaces autour de la saisie', () => {
     const t = setup(() => of({ places: [chatelet] }));
 

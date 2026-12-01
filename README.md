@@ -107,7 +107,8 @@ src/
 └── app/
     ├── app.ts · app.config.ts · app.routes.ts    coquille, configuration, routes
     ├── services/        TOUS les services (@Service), un fichier par domaine :
-    │                    lieux-api, itineraire-api, horaires-api, trafic-api, prim-usage,
+    │                    lieux-api, itineraire-api, horaires-api, lignes-api (nom et couleur des lignes
+    │                    d'un arrêt), trafic-api, prim-usage,
     │                    geolocalisation (position de l'utilisateur, avec son accord)
     ├── interceptors/    prim-api-key (ajoute l'en-tête apiKey), prim-error (erreurs → PrimApiError)
     ├── models/          interfaces des réponses, un fichier par domaine (+ erreur commune)
@@ -134,7 +135,7 @@ Flux des données : `page → service (HttpClient) → intercepteurs → API PRI
 |---|---|
 | `/accueil` | accueil (`/` y redirige) |
 | `/lieux` · `/itineraire` | recherche de lieux, carte et « Y aller » · calcul d'itinéraire (`?from=…&to=…&datetime=…`, partageable par lien) |
-| `/horaires` · `/horaires/:stopAreaId` | prochains passages d'un arrêt |
+| `/horaires` · `/horaires/:stopAreaId` | prochains passages d'un arrêt en temps réel (`?label=…` : nom affiché), actualisés toutes les 30 s |
 | `/trafic` · `/trafic/:lineId` | infos trafic |
 | `/favoris` | favoris |
 | `/dev` | bac à sable pour tester les API (mode développement uniquement, à retirer avant le rendu) |
