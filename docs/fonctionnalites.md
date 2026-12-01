@@ -1,10 +1,5 @@
-- Recherche de lieu et arrêt
-- Calcul itinéraire
-- Consulter l'info trafic
-- Afficher prochain passages en fonction de l'arrêt et du transport
-- Sauvegarder/retrouver ses trajets
-- Compte perso
-- Fonctionnalité à venir ...
-
-Idées :
-- Auto complétion
+- Recherche de lieu et arrêt (avec autocomplétion, carte Leaflet et « Y aller »)
+- Calcul d'itinéraire (étapes, durée, correspondances, empreinte CO₂)
+- Consulter l'info trafic (filtres Métro, RER, Tramway, Train et gravité des perturbations)
+- Afficher les prochains passages en temps réel d'un arrêt (actualisation automatique 30 s, filtres par mode)
+- Favoris : enregistrer et retrouver ses lieux, arrêts (`stop_area`) et trajets dans `localStorage`, avec actualisation en direct via les API PRIM

@@ -1,4 +1,3 @@
-import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
@@ -43,16 +42,6 @@ export const routes: Routes = [
     title: 'Favoris',
     loadComponent: () => import('./pages/favoris/favoris').then((m) => m.Favoris)
   },
-  // Bac à sable pour tester les API : absent des routes en production, à retirer avant le rendu.
-  ...(isDevMode()
-    ? [
-        {
-          path: 'dev',
-          title: 'Bac à sable API',
-          loadComponent: () => import('./pages/dev-api/dev-api').then((m) => m.DevApi)
-        }
-      ]
-    : []),
   {
     path: '**',
     title: 'Page introuvable',
