@@ -34,7 +34,10 @@
                 <h3>{{ lieu.name }}</h3>
                 @if (etatDe(lieu.id); as etat) {
                   <p class="live" [class]="etat.statut" [attr.role]="etat.statut === 'error' ? 'alert' : null">
-                    {{ etat.resume }}
+                    @if (etat.badge; as badge) {
+                      <app-line-badge [label]="badge.label" [color]="badge.color" [textColor]="badge.textColor" />
+                    }
+                    <span>{{ etat.resume }}</span>
                   </p>
                 }
               </div>

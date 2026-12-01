@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { StopMonitoringResponse } from '../../models/horaires.models';
+import { NavitiaDeparturesResponse, StopMonitoringResponse } from '../../models/horaires.models';
 import { JourneysResponse } from '../../models/itineraire.models';
 import { FavorisStore } from '../../services/favoris-store';
 import { HorairesApi } from '../../services/horaires-api';
@@ -32,6 +32,15 @@ function reponsePassage(destination: string, dansMinutes: number): StopMonitorin
   };
 }
 
+const reponsePrevue: NavitiaDeparturesResponse = {
+  departures: [
+    {
+      display_informations: { code: '14', direction: "Aéroport d'Orly", color: '640082', text_color: 'FFFFFF' },
+      stop_date_time: { departure_date_time: '20261201T222500' },
+    },
+  ],
+};
+
 const reponseTrajet: JourneysResponse = {
   journeys: [
     {
@@ -47,14 +56,21 @@ const reponseTrajet: JourneysResponse = {
 describe('Favoris', () => {
   beforeEach(() => localStorage.clear());
 
-  function setup(options: { horaires?: () => ReturnType<HorairesApi['getNextDepartures']>; itineraire?: () => ReturnType<ItineraireApi['getJourneys']> } = {}) {
+  function setup(
+    options: {
+      horaires?: () => ReturnType<HorairesApi['getNextDepartures']>;
+      prevus?: () => ReturnType<HorairesApi['getScheduledDepartures']>;
+      itineraire?: () => ReturnType<ItineraireApi['getJourneys']>;
+    } = {},
+  ) {
     const getNextDepartures = vi.fn(options.horaires ?? (() => of(reponsePassage('La Défense', 4))));
+    const getScheduledDepartures = vi.fn(options.prevus ?? (() => of(reponsePrevue)));
     const getJourneys = vi.fn(options.itineraire ?? (() => of(reponseTrajet)));
 
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: HorairesApi, useValue: { getNextDepartures } },
+        { provide: HorairesApi, useValue: { getNextDepartures, getScheduledDepartures } },
         { provide: ItineraireApi, useValue: { getJourneys } },
       ],
     });
@@ -63,6 +79,7 @@ describe('Favoris', () => {
     return {
       store,
       getNextDepartures,
+      getScheduledDepartures,
       getJourneys,
       create() {
         const fixture = TestBed.createComponent(Favoris);
@@ -95,13 +112,13 @@ describe('Favoris', () => {
     const { fixture, root } = t.create();
 
     expect(t.getNextDepartures).toHaveBeenCalledWith('STIF:StopArea:SP:71264:');
+    expect(t.getScheduledDepartures).not.toHaveBeenCalled();
     expect(t.getJourneys).toHaveBeenCalledWith('stop_area:IDFM:71264', 'stop_area:IDFM:68963', { count: 1 });
     expect(root.textContent).toContain('Châtelet (Paris)');
-    expect(root.textContent).toContain('Prochain départ vers La Défense');
+    expect(root.textContent).toContain('Temps réel — vers La Défense');
     expect(root.textContent).toContain('Châtelet → Meaux');
     expect(root.textContent).toContain('22 min (22:15 → 22:37)');
 
-    // Retirer l'arrêt et le trajet ramène à l'état vide.
     const boutonsRetirer = [...root.querySelectorAll('button')].filter((b) => b.textContent?.trim() === 'Retirer');
     expect(boutonsRetirer).toHaveLength(2);
     boutonsRetirer[0].click();
@@ -109,6 +126,17 @@ describe('Favoris', () => {
     fixture.detectChanges();
 
     expect(root.querySelector('.empty')).toBeTruthy();
+  });
+
+  it('bascule sur les horaires prévus (Navitia) quand le temps réel SIRI est vide', () => {
+    const t = setup({ horaires: () => of({}) });
+    t.store.basculerLieu({ id: 'stop_area:IDFM:71264', name: 'Châtelet (Paris)', embedded_type: 'stop_area' });
+
+    const { root } = t.create();
+
+    expect(t.getScheduledDepartures).toHaveBeenCalledWith('stop_area:IDFM:71264', 1);
+    expect(root.querySelector('app-line-badge')?.textContent?.trim()).toBe('14');
+    expect(root.textContent).toContain("Horaire prévu — vers Aéroport d'Orly à 22:25");
   });
 
   it("affiche l'erreur si le rafraîchissement API échoue", () => {

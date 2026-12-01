@@ -83,6 +83,10 @@
 }
 
 .live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
   margin: $space-2 0 0;
   color: $muted;
   font-size: 0.9rem;

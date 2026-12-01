@@ -1,6 +1,8 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { map, of, switchMap } from 'rxjs';
+import { LineBadge } from '../../components/line-badge/line-badge';
 import { FavoriLieu, FavoriTrajet } from '../../models/favoris.models';
 import { monitoringRefOf, toDepartures, upcoming, waitLabel } from '../../models/horaires.models';
 import { formatDuration, formatNavitiaTime } from '../../models/itineraire.models';
@@ -15,6 +17,7 @@ const MAX_AUTO_REFRESH = 5;
 export interface EtatDirect {
   statut: 'loading' | 'ok' | 'vide' | 'error';
   resume: string;
+  badge?: { label: string; color?: string; textColor?: string };
 }
 
 /**
@@ -22,7 +25,7 @@ export interface EtatDirect {
  * Les arrêts et trajets peuvent être actualisés en direct via les API PRIM (`HorairesApi` et `ItineraireApi`).
  */
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, LineBadge],
   selector: 'app-favoris',
   styleUrl: './favoris.scss',
   templateUrl: './favoris.html',
@@ -77,7 +80,10 @@ export class Favoris {
     }
   }
 
-  /** Demande le prochain passage en temps réel pour un arrêt favori. */
+  /**
+   * Demande le prochain passage en temps réel (SIRI) pour un arrêt favori.
+   * Si le temps réel SIRI ne renvoie aucun passage sur cet arrêt, bascule sur les horaires prévus (Navitia).
+   */
   protected actualiserArret(lieu: FavoriLieu): void {
     const ref = monitoringRefOf(lieu.id);
     if (!ref) {
@@ -86,19 +92,37 @@ export class Favoris {
     this.setEtat(lieu.id, { statut: 'loading', resume: 'Chargement du prochain passage…' });
     this.horairesApi
       .getNextDepartures(ref)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => {
+      .pipe(
+        switchMap((response) => {
           const now = Date.now();
           const premier = upcoming(toDepartures(response), now)[0];
-          if (!premier) {
-            this.setEtat(lieu.id, { statut: 'vide', resume: 'Aucun passage en temps réel pour le moment.' });
-            return;
+          if (premier) {
+            const attente = waitLabel(premier.expectedAt, now);
+            const destination = premier.destination ? `vers ${premier.destination}` : 'Prochain passage';
+            return of<EtatDirect>({ statut: 'ok', resume: `Temps réel — ${destination} : ${attente}` });
           }
-          const attente = waitLabel(premier.expectedAt, now);
-          const destination = premier.destination ? `vers ${premier.destination}` : 'Prochain passage';
-          this.setEtat(lieu.id, { statut: 'ok', resume: `Prochain départ ${destination} : ${attente}` });
-        },
+          return this.horairesApi.getScheduledDepartures(lieu.id, 1).pipe(
+            map((scheduled): EtatDirect => {
+              const depart = scheduled.departures?.[0];
+              const heure = formatNavitiaTime(depart?.stop_date_time?.departure_date_time);
+              if (!depart || !heure) {
+                return { statut: 'vide', resume: 'Aucun passage trouvé pour le moment.' };
+              }
+              const info = depart.display_informations;
+              const ligne = info?.code ?? info?.label;
+              const direction = info?.direction ? `vers ${info.direction}` : 'Prochain départ';
+              return {
+                statut: 'ok',
+                resume: `Horaire prévu — ${direction} à ${heure}`,
+                badge: ligne ? { label: ligne, color: info?.color, textColor: info?.text_color } : undefined,
+              };
+            }),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (etat) => this.setEtat(lieu.id, etat),
         error: (error: unknown) => {
           const message = error instanceof Error ? error.message : 'Impossible de charger les passages.';
           this.setEtat(lieu.id, { statut: 'error', resume: message });
