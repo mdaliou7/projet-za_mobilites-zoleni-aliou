@@ -5,6 +5,7 @@ import { finalize } from 'rxjs';
 import { CarteLieu } from '../../components/carte-lieu/carte-lieu';
 import { LieuxRecherche } from '../../components/lieux-recherche/lieux-recherche';
 import { Place, placeCoordinates, placeTypeLabel, toNavitiaCoordinates } from '../../models/lieux.models';
+import { FavorisStore } from '../../services/favoris-store';
 import { Geolocalisation } from '../../services/geolocalisation';
 
 /** Nom affiché dans le champ « Départ » de l'itinéraire quand le départ est la position de l'utilisateur. */
@@ -24,8 +25,14 @@ export class Lieux {
   private readonly router = inject(Router);
   private readonly geolocalisation = inject(Geolocalisation);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly favoris = inject(FavorisStore);
 
   protected readonly selected = signal<Place | null>(null);
+  /** Vrai si le lieu choisi est déjà dans les favoris (se met à jour dès qu'on clique sur ⭐). */
+  protected readonly isFavori = computed(() => {
+    const place = this.selected();
+    return place ? this.favoris.estLieuFavori(place.id) : false;
+  });
   /** Position du lieu choisi, `null` si inconnue : dans ce cas, pas de carte. */
   protected readonly point = computed(() => {
     const place = this.selected();
@@ -76,6 +83,14 @@ export class Lieux {
     const place = this.selected();
     if (place) {
       void this.router.navigate(['/itineraire'], { queryParams: { to: place.id, toLabel: place.name } });
+    }
+  }
+
+  /** Ajoute le lieu choisi aux favoris, ou l'en retire s'il y est déjà. */
+  protected toggleFavori(): void {
+    const place = this.selected();
+    if (place) {
+      this.favoris.basculerLieu(place);
     }
   }
 

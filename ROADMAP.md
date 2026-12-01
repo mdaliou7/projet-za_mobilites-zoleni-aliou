@@ -71,17 +71,17 @@ Chacune doit **faire un appel API** et être **validée par le prof**.
 - [ ] *Plus tard, si le temps le permet :* « Afficher plus » (Châtelet : 29 cartes, Meaux : 34), prochains passages depuis une étape d'itinéraire
 
 ### 4. Infos trafic — *A (#16)*
-- [ ] Page `/trafic` : lignes par mode (métro, RER, tramway, train…) avec pastille d'état comme l'appli IDFM (bloquante, perturbée, info, travaux)
+- [x] Page `/trafic` : lignes par mode (métro, RER, tramway, train…) avec pastille d'état comme l'appli IDFM (bloquante, perturbée, info, travaux)
 - [ ] Détail d'une ligne `/trafic/:lineId` : messages (HTML via `[innerHTML]`, Angular le nettoie)
-- [ ] Confirmer les identifiants de mode RER et tramway (`physical_mode:…`) à partir de la réponse
+- [x] Confirmer les identifiants de mode RER et tramway (`physical_mode:…`) à partir de la réponse
 - [ ] Pannes d'ascenseur par station (`isElevatorOutage` existe déjà dans `trafic.models.ts`)
-- [ ] Partir de la branche `zoleni` (la structure a changé) ; ne pas passer par l'ancien `PrimApiService`
+- [x] Partir de la branche `zoleni` (la structure a changé) ; ne pas passer par l'ancien `PrimApiService`
 
 ### 5. Favoris — *Z + A (proposé)*
-- [ ] `services/favoris-store.ts` : signals + `localStorage` (`effect`), lieux et arrêts d'abord, trajets ensuite
-- [ ] Bouton ⭐ sur les résultats de lieux, d'arrêts et d'itinéraires
-- [ ] Page `/favoris` : liste, suppression, et **rafraîchissement via l'API** (prochains passages, trafic) en respectant le quota
-- [ ] Stocker le `stop_area`, **pas** le `stop_point` (les identifiants de bus changent chaque jour)
+- [x] `services/favoris-store.ts` : signals + `localStorage` (`effect`), lieux et arrêts d'abord, trajets ensuite
+- [x] Bouton ⭐ sur les résultats de lieux, d'arrêts et d'itinéraires
+- [x] Page `/favoris` : liste, suppression, et **rafraîchissement via l'API** (prochains passages, trafic) en respectant le quota
+- [x] Stocker le `stop_area`, **pas** le `stop_point` (les identifiants de bus changent chaque jour)
 
 ### Notre angle distinctif
 IDFM et Citymapper font déjà itinéraires et horaires. On se démarque par « se déplacer mieux » :
