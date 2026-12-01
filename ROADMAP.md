@@ -91,9 +91,9 @@ IDFM et Citymapper font déjà itinéraires et horaires. On se démarque par « 
 ### Finitions (semaine du 23/11)
 - [ ] Design cohérent sur toutes les pages, responsive vérifié sur mobile
 - [ ] États vides, chargement et erreur partout ; accessibilité clavier
-- [ ] **Retirer `/dev`** (route et dossier `pages/dev-api`) et `src/app/json/` s'il traîne
-- [ ] README (fonctionnalités, captures) et cahier des charges mis à jour
-- [ ] `npm test` et `npm run build` verts ; relecture croisée du code
+- [x] **Retirer `/dev`** (route et dossier `pages/dev-api`) et `src/app/json/` s'il traîne
+- [x] README (fonctionnalités, captures) et cahier des charges mis à jour
+- [x] `npm test` et `npm run build` verts ; relecture croisée du code
 
 ## Décisions à prendre
 
