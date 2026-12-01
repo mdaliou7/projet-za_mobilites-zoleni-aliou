@@ -2,9 +2,38 @@
   <h1>Trafic</h1>
   <p class="lead">Les perturbations en cours et à venir sur le réseau.</p>
   <div class="card">
-    <p><strong>En construction.</strong> Cet écran utilisera <code>TraficApi</code> (API Messages Info Trafic, <code>/line_reports</code>).</p>
+
     @if (lineId(); as id) {
-      <p>Ligne demandée dans l'URL : <code>{{ id }}</code></p>
+    <p>Ligne demandée dans l'URL : <code>{{ id }}</code></p>
+    }
+
+    <div class="modes">
+      @for (mode of modes; track mode.id) {
+      <button type="button" (click)="chargerMode(mode.id)" [class.active]="selectedMode() === mode.id">
+        {{ mode.label }}
+      </button>
+      }
+    </div>
+
+    @if (loading()) {
+    <p>Chargement…</p>
+    } @else if (response()) {
+    <ul class="lignes">
+      @for (ligne of lignes(); track ligne.report.line.id) {
+      <li>
+        <app-line-badge [label]="ligne.report.line.code ?? ligne.report.line.name"
+          [color]="ligne.report.line.color" [textColor]="ligne.report.line.text_color" />
+        <span class="etat" [class]="ligne.niveau">{{ ligne.libelle }}</span>
+        @if (ligne.titre) {
+        <span class="titre">{{ ligne.titre }}</span>
+        }
+      </li>
+      } @empty {
+      <li>Aucune ligne pour ce mode.</li>
+      }
+    </ul>
+    } @else if (error(); as err) {
+    <p>Erreur : <code>{{ err }}</code></p>
     }
   </div>
 </section>

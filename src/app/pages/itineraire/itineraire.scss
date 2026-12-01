@@ -64,8 +64,18 @@
   margin-top: $space-5;
 
   h2 {
+    margin: 0;
     font-size: 1.1rem;
   }
+}
+
+.results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-bottom: $space-3;
 }
 
 .state {

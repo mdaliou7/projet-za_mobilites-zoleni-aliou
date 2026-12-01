@@ -2,9 +2,9 @@
 
 Application web **Angular** qui s'appuie sur les API d'[Île-de-France Mobilités (PRIM)](https://prim.iledefrance-mobilites.fr) pour aider à se déplacer en Île-de-France : chercher un lieu, calculer un itinéraire, consulter les prochains passages en temps réel, suivre le trafic et garder ses favoris.
 
-Projet de groupe du cours d'Angular (v1 présentée en démo le 02/12/2026), réalisé par **Zoléni Kokolo Zassi** et **Aliou Mamadou Diallo**.
+Projet de groupe du cours d'Angular (v1 présentée en démo le 02/12/2026), réalisé par **Zoléni Kokolo Zassi** et **Aliou Diallo**.
 
-> **État d'avancement** : le squelette Angular est en place (CLI 22, Vitest, SCSS) et l'accès aux API PRIM est validé (authentification, quotas, CORS). Les fonctionnalités ci-dessous sont **en cours de développement**, elles ne sont pas encore toutes implémentées.
+> **État d'avancement** : les **5 fonctionnalités principales** ci-dessous sont implémentées (Angular 22, SCSS maison, Leaflet, API PRIM) et couvertes par des tests unitaires (Vitest).
 
 ## Fonctionnalités
 
@@ -12,13 +12,13 @@ Chaque fonctionnalité repose sur un appel d'API, comme l'exige le sujet.
 
 | # | Fonctionnalité | API PRIM |
 |---|---|---|
-| 1 | **Recherche de lieux** : autocomplétion d'adresses, d'arrêts et de gares, carte du lieu et bouton « Y aller depuis ma position » | Calculateur IDFM v2 (`/places`) |
-| 2 | **Calcul d'itinéraire** : départ → arrivée, date et heure, étapes, durée, correspondances | Calculateur IDFM v2 (`/journeys`) |
-| 3 | **Prochains passages** : horaires en temps réel sur un arrêt | Prochains passages, requête unitaire (SIRI Lite) |
-| 4 | **Infos trafic** : perturbations par ligne ou par mode | Messages Info Trafic v2 (`/line_reports`) |
-| 5 | **Favoris** : lieux, arrêts et trajets enregistrés, rafraîchis via l'API | Les trois API ci-dessus |
+| 1 | **Recherche de lieux** : autocomplétion d'adresses, d'arrêts et de gares, carte Leaflet et bouton « Y aller depuis ma position » | Calculateur IDFM v2 (`/places`) |
+| 2 | **Calcul d'itinéraire** : départ → arrivée, date et heure, étapes, durée, correspondances et empreinte CO₂ comparée à la voiture | Calculateur IDFM v2 (`/journeys`) |
+| 3 | **Prochains passages** : horaires en temps réel sur un arrêt, filtres par mode et actualisation automatique (30 s) | Prochains passages (SIRI Lite) + Calculateur (`/lines`) |
+| 4 | **Infos trafic** : perturbations en cours par mode (Métro, RER, Tramway, Train) avec pastilles officielles et niveau de gravité | Messages Info Trafic v2 (`/line_reports`) |
+| 5 | **Favoris** : lieux, arrêts (`stop_area`) et trajets enregistrés dans `localStorage`, actualisés en direct (SIRI + bascule horaires prévus et `/journeys`) | Prochains passages + Calculateur IDFM v2 |
 
-**Angle distinctif** : plutôt qu'un calculateur de plus, l'application vise à « se déplacer mieux » en enrichissant ces fonctionnalités avec des jeux de données PRIM (accessibilité et état des ascenseurs, empreinte CO₂ d'un trajet, positionnement dans la rame). Ces pistes sont détaillées dans [docs/NOTES.md](docs/NOTES.md).
+**Angle distinctif** : plutôt qu'un calculateur de plus, l'application vise à « se déplacer mieux » en affichant l'empreinte CO₂ de chaque trajet comparée à la voiture. D'autres pistes (accessibilité et pannes d'ascenseurs) sont documentées dans [docs/NOTES.md](docs/NOTES.md).
 
 ## Stack technique
 
@@ -37,8 +37,8 @@ Chaque fonctionnalité repose sur un appel d'API, comme l'exige le sujet.
 ## Installation
 
 ```bash
-git clone https://github.com/mdaliou7/projetinf1.git
-cd projetinf1
+git clone https://github.com/mdaliou7/projet-za_mobilites-zoleni-aliou.git
+cd projet-za_mobilites-zoleni-aliou
 npm install
 ```
 
@@ -108,14 +108,14 @@ src/
     ├── app.ts · app.config.ts · app.routes.ts    coquille, configuration, routes
     ├── services/        TOUS les services (@Service), un fichier par domaine :
     │                    lieux-api, itineraire-api, horaires-api, lignes-api (nom et couleur des lignes
-    │                    d'un arrêt), trafic-api, prim-usage,
+    │                    d'un arrêt), trafic-api, favoris-store (signals + localStorage), prim-usage,
     │                    geolocalisation (position de l'utilisateur, avec son accord)
     ├── interceptors/    prim-api-key (ajoute l'en-tête apiKey), prim-error (erreurs → PrimApiError)
     ├── models/          interfaces des réponses, un fichier par domaine (+ erreur commune)
     ├── config/          URLs PRIM, jeton, nom de l'appli, liens de navigation
     ├── layout/          header, footer, bottom-nav (barre d'onglets sur mobile)
     ├── pages/           un composant par route, chargé à la demande (lazy loading)
-    │                    accueil, lieux, itineraire, horaires, trafic, favoris, page404, dev-api
+    │                    accueil, lieux, itineraire, horaires, trafic, favoris, page404
     └── components/      composants réutilisables
                          lieux-recherche (champ avec autocomplétion : départ, arrivée, favoris…)
                          trajet-detail (un trajet : résumé, étapes, CO₂) · line-badge (pastille de ligne)
@@ -136,9 +136,8 @@ Flux des données : `page → service (HttpClient) → intercepteurs → API PRI
 | `/accueil` | accueil (`/` y redirige) |
 | `/lieux` · `/itineraire` | recherche de lieux, carte et « Y aller » · calcul d'itinéraire (`?from=…&to=…&datetime=…`, partageable par lien) |
 | `/horaires` · `/horaires/:stopAreaId` | prochains passages d'un arrêt en temps réel (`?label=…` : nom affiché), actualisés toutes les 30 s |
-| `/trafic` · `/trafic/:lineId` | infos trafic |
-| `/favoris` | favoris |
-| `/dev` | bac à sable pour tester les API (mode développement uniquement, à retirer avant le rendu) |
+| `/trafic` · `/trafic/:lineId` | infos trafic par mode (Métro, RER, Tramway, Train) avec gravité et titre des perturbations |
+| `/favoris` | lieux, arrêts et trajets favoris (`localStorage`) avec actualisation directe via l'API |
 | autre URL | `page404` |
 
 > Après une modification de `angular.json`, relancer `npm start` : le serveur de développement ne la relit pas.

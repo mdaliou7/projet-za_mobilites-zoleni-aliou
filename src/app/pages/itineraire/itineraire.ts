@@ -21,6 +21,7 @@ import {
   toNavitiaDateTime,
 } from '../../models/itineraire.models';
 import { Place } from '../../models/lieux.models';
+import { FavorisStore } from '../../services/favoris-store';
 import { ItineraireApi } from '../../services/itineraire-api';
 
 interface SearchRequest {
@@ -74,6 +75,7 @@ export class Itineraire {
   readonly datetime = input<string>();
 
   private readonly api = inject(ItineraireApi);
+  private readonly favoris = inject(FavorisStore);
   private readonly router = inject(Router);
   private readonly requests = new Subject<SearchRequest>();
 
@@ -132,8 +134,18 @@ export class Itineraire {
   protected readonly journeys = signal<Journey[]>([]);
   protected readonly carCo2 = signal<Co2Emission | undefined>(undefined);
   protected readonly errorMessage = signal('');
-  /** Dernière recherche (libellés et heure demandée), pour le titre des résultats et le message « aucun trajet ». */
-  protected readonly lastSearch = signal<{ from: string; to: string; datetime?: string } | null>(null);
+  /** Dernière recherche (identifiants, libellés et heure), pour le titre, le favori et « aucun trajet ». */
+  protected readonly lastSearch = signal<{
+    fromId: string;
+    from: string;
+    toId: string;
+    to: string;
+    datetime?: string;
+  } | null>(null);
+  protected readonly isFavori = computed(() => {
+    const search = this.lastSearch();
+    return search ? this.favoris.estTrajetFavori(search.fromId, search.toId) : false;
+  });
 
   constructor() {
     effect(() => {
@@ -185,6 +197,19 @@ export class Itineraire {
     });
   }
 
+  /** Enregistre le trajet affiché dans les favoris, ou le retire s'il y est déjà. */
+  protected toggleFavori(): void {
+    const search = this.lastSearch();
+    if (search) {
+      this.favoris.basculerTrajet({
+        from: search.fromId,
+        fromLabel: search.from,
+        to: search.toId,
+        toLabel: search.to,
+      });
+    }
+  }
+
   private restoreFromUrl(
     from: string | undefined,
     fromLabel: string | undefined,
@@ -218,7 +243,9 @@ export class Itineraire {
 
   private show(outcome: SearchOutcome): void {
     this.lastSearch.set({
+      fromId: outcome.request.from,
       from: outcome.request.fromLabel,
+      toId: outcome.request.to,
       to: outcome.request.toLabel,
       datetime: outcome.request.datetime,
     });

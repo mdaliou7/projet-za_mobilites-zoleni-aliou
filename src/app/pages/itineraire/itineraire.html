@@ -59,9 +59,14 @@
             </p>
           </div>
         } @else {
-          <h2>
-            {{ journeys().length }} trajet(s) : {{ lastSearch()?.from }} → {{ lastSearch()?.to }}
-          </h2>
+          <div class="results-header">
+            <h2>
+              {{ journeys().length }} trajet(s) : {{ lastSearch()?.from }} → {{ lastSearch()?.to }}
+            </h2>
+            <button type="button" class="btn btn-secondary" [attr.aria-pressed]="isFavori()" (click)="toggleFavori()">
+              {{ isFavori() ? '★ Retirer des favoris' : '☆ Enregistrer ce trajet' }}
+            </button>
+          </div>
           <ul class="trajets">
             @for (journey of journeys(); track $index) {
               <li>

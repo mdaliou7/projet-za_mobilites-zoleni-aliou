@@ -1,7 +1,123 @@
 <section class="page">
-  <h1>Favoris</h1>
-  <p class="lead">Tes lieux, arrêts et trajets enregistrés, avec leur état en direct.</p>
-  <div class="card">
-    <p><strong>En construction.</strong> Cet écran utilisera un <code>FavorisStore</code> (signals + <code>localStorage</code>) et rafraîchira les passages et le trafic via les API.</p>
+  <div class="header">
+    <div>
+      <h1>Favoris</h1>
+      <p class="lead">Tes lieux, arrêts et trajets enregistrés, avec leur état en direct.</p>
+    </div>
+    @if (hasLiveItems()) {
+      <button type="button" class="btn btn-secondary" (click)="actualiserTout()">Actualiser en direct</button>
+    }
   </div>
+
+  @if (favoris.total() === 0) {
+    <div class="card empty">
+      <p><strong>Aucun favori enregistré pour le moment.</strong></p>
+      <p>
+        Clique sur <strong>☆ Ajouter aux favoris</strong> depuis une recherche de lieu, un arrêt ou un
+        itinéraire pour le retrouver ici.
+      </p>
+      <div class="actions">
+        <a class="btn" routerLink="/lieux">Chercher un lieu</a>
+        <a class="btn btn-secondary" routerLink="/horaires">Prochains passages</a>
+        <a class="btn btn-secondary" routerLink="/itineraire">Calculer un itinéraire</a>
+      </div>
+    </div>
+  } @else {
+    @if (favoris.lieux().length > 0) {
+      <section class="group">
+        <h2>Lieux et arrêts ({{ favoris.lieux().length }})</h2>
+        <ul class="items">
+          @for (lieu of favoris.lieux(); track lieu.id) {
+            <li class="card item">
+              <div class="info">
+                <span class="type">{{ typeLabel(lieu.embedded_type) }}</span>
+                <h3>{{ lieu.name }}</h3>
+                @if (etatDe(lieu.id); as etat) {
+                  <p class="live" [class]="etat.statut" [attr.role]="etat.statut === 'error' ? 'alert' : null">
+                    @if (etat.badge; as badge) {
+                      <app-line-badge [label]="badge.label" [color]="badge.color" [textColor]="badge.textColor" />
+                    }
+                    <span>{{ etat.resume }}</span>
+                  </p>
+                }
+              </div>
+
+              <div class="actions">
+                @if (estArret(lieu)) {
+                  <a class="btn" [routerLink]="['/horaires', lieu.id]" [queryParams]="{ label: lieu.name }">
+                    Horaires
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    [disabled]="etatDe(lieu.id)?.statut === 'loading'"
+                    (click)="actualiserArret(lieu)"
+                  >
+                    Actualiser
+                  </button>
+                }
+                <a
+                  class="btn btn-secondary"
+                  [routerLink]="['/itineraire']"
+                  [queryParams]="{ to: lieu.id, toLabel: lieu.name }"
+                >
+                  Y aller
+                </a>
+                <button type="button" class="btn btn-secondary btn-remove" (click)="retirerLieu(lieu.id)">
+                  Retirer
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (favoris.trajets().length > 0) {
+      <section class="group">
+        <h2>Trajets ({{ favoris.trajets().length }})</h2>
+        <ul class="items">
+          @for (trajet of favoris.trajets(); track trajet.id) {
+            <li class="card item">
+              <div class="info">
+                <span class="type">Trajet</span>
+                <h3>{{ trajet.fromLabel }} → {{ trajet.toLabel }}</h3>
+                @if (etatDe(trajet.id); as etat) {
+                  <p class="live" [class]="etat.statut" [attr.role]="etat.statut === 'error' ? 'alert' : null">
+                    {{ etat.resume }}
+                  </p>
+                }
+              </div>
+
+              <div class="actions">
+                <a
+                  class="btn"
+                  [routerLink]="['/itineraire']"
+                  [queryParams]="{
+                    from: trajet.from,
+                    fromLabel: trajet.fromLabel,
+                    to: trajet.to,
+                    toLabel: trajet.toLabel,
+                  }"
+                >
+                  Voir le trajet
+                </a>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  [disabled]="etatDe(trajet.id)?.statut === 'loading'"
+                  (click)="actualiserTrajet(trajet)"
+                >
+                  Actualiser
+                </button>
+                <button type="button" class="btn btn-secondary btn-remove" (click)="retirerTrajet(trajet.id)">
+                  Retirer
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
 </section>
