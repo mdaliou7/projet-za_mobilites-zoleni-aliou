@@ -1,1 +1,66 @@
 // Les styles communs aux pages (.page, .lead, .card…) sont dans src/styles.scss.
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  button {
+    padding: 0.4rem 1rem;
+    border: 1px solid #5b6676;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    // Bouton du mode actuellement affiché.
+    &.active {
+      background: #1f3a5f;
+      border-color: #1f3a5f;
+      color: #fff;
+    }
+  }
+}
+
+.lignes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  }
+}
+
+.etat {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+
+  &.normal {
+    background: #2e8b57;
+  }
+  &.info {
+    background: #2f6fb5;
+  }
+  &.perturbee {
+    background: #ef662f;
+  }
+  &.bloquante {
+    background: #c62828;
+  }
+}
+
+.titre {
+  flex: 1 1 100%;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}

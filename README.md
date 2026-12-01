@@ -2,7 +2,7 @@
 
 Application web **Angular** qui s'appuie sur les API d'[Île-de-France Mobilités (PRIM)](https://prim.iledefrance-mobilites.fr) pour aider à se déplacer en Île-de-France : chercher un lieu, calculer un itinéraire, consulter les prochains passages en temps réel, suivre le trafic et garder ses favoris.
 
-Projet de groupe du cours d'Angular (v1 présentée en démo le 02/12/2026), réalisé par **Zoléni Kokolo Zassi** et **Aliou Mamadou Diallo**.
+Projet de groupe du cours d'Angular (v1 présentée en démo le 02/12/2026), réalisé par **Zoléni Kokolo Zassi** et **Aliou Diallo**.
 
 > **État d'avancement** : le squelette Angular est en place (CLI 22, Vitest, SCSS) et l'accès aux API PRIM est validé (authentification, quotas, CORS). Les fonctionnalités ci-dessous sont **en cours de développement**, elles ne sont pas encore toutes implémentées.
 
