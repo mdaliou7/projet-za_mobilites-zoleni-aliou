@@ -19,14 +19,20 @@ export class LieuxApi {
    * Les réponses sont gardées en mémoire : redemander la même recherche (même avec une autre
    * casse ou des espaces en trop) ne renvoie aucune requête, donc ne consomme pas de quota.
    * Une recherche en erreur n'est pas gardée, pour pouvoir réessayer.
+   *
+   * `types` limite les résultats à certains types de lieux (`['stop_area']` : seulement des arrêts), pour les
+   * écrans où une adresse n'aurait pas de sens, comme les prochains passages.
    */
-  searchPlaces(query: string, count = 5): Observable<PlacesResponse> {
+  searchPlaces(query: string, count = 5, types?: readonly string[]): Observable<PlacesResponse> {
     const q = query.trim();
-    const key = `${count}|${q.toLowerCase()}`;
+    const key = `${count}|${(types ?? []).join(',')}|${q.toLowerCase()}`;
 
     let request$ = this.cache.get(key);
     if (!request$) {
-      const params = new HttpParams().set('q', q).set('count', count);
+      let params = new HttpParams().set('q', q).set('count', count);
+      for (const type of types ?? []) {
+        params = params.append('type[]', type);
+      }
       request$ = this.http.get<PlacesResponse>(`${PRIM_NAVITIA_URL}/places`, { params }).pipe(
         catchError((error: unknown) => {
           this.cache.delete(key);

@@ -144,6 +144,32 @@ describe('Lieux', () => {
     });
   });
 
+  it('« Prochains passages » ouvre les passages en temps réel de l’arrêt choisi', () => {
+    const t = setup();
+    t.chooseFirstSuggestion();
+
+    t.button('Prochains passages')?.click();
+
+    expect(t.navigate).toHaveBeenCalledWith(['/horaires', 'stop_area:IDFM:71264'], {
+      queryParams: { label: 'Châtelet (Paris)' },
+    });
+  });
+
+  it('ne propose pas les prochains passages pour une adresse (elle n’a pas de passages)', () => {
+    const adresse: Place = {
+      id: '2.364828;48.826953',
+      name: '90 Rue de Tolbiac (Paris)',
+      embedded_type: 'address',
+      address: { coord: { lat: '48.826953', lon: '2.364828' } },
+    };
+    const t = setup({ place: adresse });
+
+    t.chooseFirstSuggestion();
+
+    expect(t.button('Prochains passages')).toBeUndefined();
+    expect(t.button('Y aller depuis ma position')).toBeTruthy(); // les autres actions restent là
+  });
+
   it("« Choisir mon départ » ouvre l'itinéraire avec seulement l'arrivée remplie", () => {
     const t = setup();
     t.chooseFirstSuggestion();
